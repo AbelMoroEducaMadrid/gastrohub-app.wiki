@@ -223,8 +223,6 @@ A continuación, se presentan las historias de usuario que describen las necesid
 
 ### Matriz de trazabilidad
 
-### Matriz de trazabilidad
-
 | Historia de Usuario | Requisitos Funcionales Relacionados          | Requisitos No Funcionales Relacionados |
 |---------------------|---------------------------------------------|----------------------------------------|
 | **HU-001**: "Como camarero, quiero registrar una comanda desde mi móvil, para que la cocina la prepare rápidamente." | RF-001, RF-002, RF-005, RF-019, RF-024      | RNF-001                                |
