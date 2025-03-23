@@ -136,7 +136,6 @@ A continuación, se presentan las historias de usuario que describen las necesid
   - Requisitos: RF-027, RNF-001.
 
 ### Matriz de trazabilidad
-## Matriz de Trazabilidad
 
 | Historia de Usuario | Requisitos Funcionales Relacionados              | Requisitos No Funcionales Relacionados       |
 |---------------------|-------------------------------------------------|----------------------------------------------|
