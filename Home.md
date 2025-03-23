@@ -1,4 +1,5 @@
 # Gastro & Hub
+# Gastro & Hub
 
 Bienvenido a la documentación del proyecto "Gastro & Hub", una aplicación multiplataforma para la gestión hostelera desarrollada como Trabajo Final de Grado (TFG) del CFGS Desarrollo de Aplicaciones Multiplataforma (DAM).
 
