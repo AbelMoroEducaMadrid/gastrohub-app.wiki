@@ -223,23 +223,23 @@ A continuación, se presentan las historias de usuario que describen las necesid
 
 ### Matriz de trazabilidad
 
-| Historia de Usuario | Requisitos Funcionales Relacionados              | Requisitos No Funcionales Relacionados       |
-|---------------------|-------------------------------------------------|----------------------------------------------|
-| **HU-001**          | RF-001, RF-007, RF-011, RF-017                  | RNF-001, RNF-009                             |
-| **HU-002**          | RF-008, RF-015                                  | RNF-004, RNF-005                             |
-| **HU-003**          | RF-004, RF-006, RF-023                          | RNF-010                                      |
-| **HU-004**          | RF-003                                          | RNF-010                                      |
-| **HU-005**          | RF-017                                          | RNF-009                                      |
-| **HU-006**          | RF-015, RF-007                                  | RNF-001                                      |
-| **HU-007**          | RF-016, RF-028                                  | RNF-004                                      |
-| **HU-008**          | RF-018, RF-019                                  | RNF-009                                      |
-| **HU-009**          | RF-022                                          | RNF-009                                      |
-| **HU-010**          | RF-020                                          | RNF-004                                      |
-| **HU-011**          | RF-005, RF-021                                  | RNF-016                                      |
-| **HU-012**          | RF-025                                          | RNF-001, RNF-009                             |
-| **HU-013**          | RF-024                                          | RNF-009                                      |
-| **HU-014**          | RF-026                                          | RNF-010                                      |
-| **HU-015**          | RF-027                                          | RNF-001                                      |
+### Matriz de trazabilidad
+
+| Historia de Usuario | Requisitos Funcionales Relacionados          | Requisitos No Funcionales Relacionados |
+|---------------------|---------------------------------------------|----------------------------------------|
+| **HU-001**: "Como camarero, quiero registrar una comanda desde mi móvil, para que la cocina la prepare rápidamente." | RF-001, RF-002, RF-005, RF-019, RF-024      | RNF-001                                |
+| **HU-002**: "Como cocinero, quiero ver las comandas pendientes en una lista, para priorizar mi trabajo en la cocina." | RF-003, RF-004, RF-024                      | RNF-002                                |
+| **HU-003**: "Como dueño, quiero editar el menú digital desde mi dispositivo, para mantenerlo actualizado con los platos disponibles." | RF-017, RF-018, RF-024                      | RNF-001                                |
+| **HU-004**: "Como gerente, quiero asignar turnos al personal en un calendario, para organizar el horario semanal." | RF-014, RF-015, RF-016, RF-024              | RNF-001                                |
+| **HU-005**: "Como camarero, quiero añadir notas a una comanda, para especificar preferencias del cliente como 'sin sal'." | RF-005, RF-024                              | RNF-001                                |
+| **HU-006**: "Como cocinero, quiero marcar una comanda como completada, para que el camarero sepa que está lista." | RF-004, RF-002, RF-024                      | RNF-001                                |
+| **HU-007**: "Como dueño, quiero ver un resumen diario de comandas, para analizar el rendimiento del restaurante." | RF-009, RF-024                              | RNF-002                                |
+| **HU-008**: "Como gerente, quiero recibir alertas cuando el inventario esté bajo, para reabastecer a tiempo." | RF-012, RF-013, RF-024                      | RNF-001                                |
+| **HU-009**: "Como camarero, quiero cancelar una comanda antes de que la cocina la procese, para corregir errores." | RF-006, RF-024                              | RNF-001                                |
+| **HU-010**: "Como gerente, quiero registrar nuevos usuarios para mi equipo, para controlar el acceso al sistema." | RF-020, RF-022, RF-023, RF-024              | RNF-004                                |
+| **HU-011**: "Como cocinero, quiero recibir notificaciones push de nuevas comandas, para no perderme ninguna." | RF-002, RF-024                              | RNF-001                                |
+| **HU-012**: "Como camarero, quiero ver el tiempo estimado de preparación de una comanda, para informar al cliente." | RF-007, RF-024                              | RNF-001                                |
+| **HU-013**: "Como gerente, quiero priorizar comandas urgentes, para atender pedidos especiales rápidamente." | RF-008, RF-024                              | RNF-001                                |
 
 
 ##### Recursos necesarios
