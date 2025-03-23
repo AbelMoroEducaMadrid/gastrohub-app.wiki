@@ -1,6 +1,6 @@
 # Gastro & Hub - Anteproyecto TFG
 
-Bienvenido a la documentación del proyecto "Gastro & Hub", una aplicación multiplataforma para la gestión hostelera desarrollada como Trabajo Final de Grado (TFG) del CFGS en Desarrollo de Aplicaciones [Multiplataforma/Web].
+Bienvenido a la documentación del proyecto "Gastro & Hub", una aplicación multiplataforma para la gestión hostelera desarrollada como Trabajo Final de Grado (TFG) del CFGS en Desarrollo de Aplicaciones Multiplataforma.
 
 ## Índice de contenidos
 1. [Resumen](#resumen)  
