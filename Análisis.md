@@ -1,5 +1,3 @@
-# Análisis
-
 ## ¿Qué hará la aplicación?
 "Gastro & Hub" será una herramienta integral para la operativa hostelera, con foco en tiempo real y facilidad de uso. Permitirá a bares y restaurantes gestionar comandas, inventario, turnos y menús de manera eficiente, centralizando la operativa en una solución tecnológica accesible y escalable.
 
