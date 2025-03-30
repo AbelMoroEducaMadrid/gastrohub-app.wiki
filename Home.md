@@ -11,6 +11,7 @@ Bienvenido a la documentación del proyecto "Gastro & Hub", una aplicación mult
 Este proyecto se ha desarrollado como parte de la formación del CFGS en Desarrollo de Aplicaciones Multiplataforma, en el marco del Trabajo Final de Grado (TFG). Surge como una iniciativa para aplicar los conocimientos adquiridos durante el ciclo en un caso práctico del sector hostelero, un ámbito relevante en España y con necesidades tecnológicas en evolución.
 
 ### Módulos implicados en el desarrollo del proyecto
+
 - **Programación**: Desarrollo del backend con Java y Spring Boot, y del frontend con Dart/Flutter.  
 - **Bases de Datos**: Diseño y uso de PostgreSQL para gestionar datos de comandas, inventario y usuarios.  
 - **Sistemas Informáticos**: Configuración de Docker para despliegue local.  
@@ -18,4 +19,5 @@ Este proyecto se ha desarrollado como parte de la formación del CFGS en Desarro
 - **Gestión de Proyectos**: Planificación y documentación del TFG.
 
 ### Introducción a la solución objeto de este proyecto
+
 "Gastro & Hub" es una aplicación que centraliza la gestión de bares y restaurantes en un "hub" tecnológico, permitiendo a los dueños y empleados coordinar tareas en tiempo real. Combina un backend robusto (Spring Boot con REST y WebSocket) con un frontend flexible (Flutter) y una base de datos eficiente (PostgreSQL), todo desplegado mediante Docker.

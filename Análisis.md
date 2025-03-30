@@ -318,8 +318,6 @@ A continuación, se presentan las historias de usuario que describen las necesid
 
 ## Recursos y tecnologías necesarias
 
-## Herramientas y Tecnologías para "Gastro & Hub"
-
 A continuación, se detallan las herramientas y tecnologías necesarias para el desarrollo, implementación y mantenimiento de "Gastro & Hub", justificadas según los requisitos funcionales (RF) y no funcionales (RNF) definidos.
 
 ### Desarrollo Frontend
@@ -490,4 +488,3 @@ A continuación, se detallan las herramientas y tecnologías necesarias para el 
   - *Descripción*: Equipo de desarrollo con mínimo 8GB RAM y procesador decente (ej. 2GHz).  
   - *Justificación*: Ejecuta Docker, IntelliJ, Android Studio y VS Code, compatible con RNF-003 (Windows).  
   - *Uso*: Desarrollo, pruebas y despliegue local.
-  
