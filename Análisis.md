@@ -295,21 +295,26 @@
 ### Historias de Usuario
 A continuación, se presentan las historias de usuario que describen las necesidades de los usuarios de "Gastro & Hub", vinculadas a los requisitos definidos.
 
-| Historia de Usuario | Requisitos Funcionales Relacionados          | Requisitos No Funcionales Relacionados |
-|---------------------|---------------------------------------------|----------------------------------------|
-| **HU-001**: "Como camarero, quiero registrar una comanda desde mi móvil, para que la cocina la prepare rápidamente." | RF-000, RF-000, RF-000, RF-000, RF-000      | RNF-000                                |
-| **HU-002**: "Como cocinero, quiero ver las comandas pendientes en una lista, para priorizar mi trabajo en la cocina." | RF-000, RF-000, RF-000                      | RNF-000                                |
-| **HU-003**: "Como dueño, quiero editar el menú digital desde mi dispositivo, para mantenerlo actualizado con los platos disponibles." | RF-000, RF-000, RF-000                      | RNF-000                                |
-| **HU-004**: "Como gerente, quiero asignar turnos al personal en un calendario, para organizar el horario semanal." | RF-000, RF-000, RF-000, RF-000              | RNF-000                                |
-| **HU-005**: "Como camarero, quiero añadir notas a una comanda, para especificar preferencias del cliente como 'sin sal'." | RF-000, RF-000                              | RNF-000                                |
-| **HU-006**: "Como cocinero, quiero marcar una comanda como completada, para que el camarero sepa que está lista." | RF-000, RF-000, RF-000                      | RNF-000                                |
-| **HU-007**: "Como dueño, quiero ver un resumen diario de comandas, para analizar el rendimiento del restaurante." | RF-000, RF-000                              | RNF-000                                |
-| **HU-008**: "Como gerente, quiero recibir alertas cuando el inventario esté bajo, para reabastecer a tiempo." | RF-000, RF-000, RF-000                      | RNF-000                                |
-| **HU-009**: "Como camarero, quiero cancelar una comanda antes de que la cocina la procese, para corregir errores." | RF-000, RF-000                              | RNF-000                                |
-| **HU-010**: "Como gerente, quiero registrar nuevos usuarios para mi equipo, para controlar el acceso al sistema." | RF-000, RF-000, RF-000, RF-000              | RNF-000                                |
-| **HU-011**: "Como cocinero, quiero recibir notificaciones push de nuevas comandas, para no perderme ninguna." | RF-000, RF-000                              | RNF-000                                |
-| **HU-012**: "Como camarero, quiero ver el tiempo estimado de preparación de una comanda, para informar al cliente." | RF-000, RF-000                              | RNF-000                                |
-| **HU-013**: "Como gerente, quiero priorizar comandas urgentes, para atender pedidos especiales rápidamente." | RF-000, RF-000                              | RNF-000                                |
+| HU    | Descripción                                                                                   | Requisitos Funcionales Relacionados | Requisitos No Funcionales Relacionados |
+|-------|-----------------------------------------------------------------------------------------------|-------------------------------------|----------------------------------------|
+| **HU-001** | "Como camarero, quiero registrar una comanda desde mi móvil y enviarla a la cocina rápidamente, para que el pedido se procese sin demoras." | RF-001, RF-002, RF-003, RF-004, RF-034 | RNF-001, RNF-005, RNF-009, RNF-010 |
+| **HU-002** | "Como camarero, quiero añadir notas a una comanda y marcarla como urgente si es necesario, para especificar preferencias del cliente como 'sin sal' o atender pedidos prioritarios." | RF-007, RF-008 | RNF-005, RNF-009, RNF-010 |
+| **HU-003** | "Como camarero, quiero ver el tiempo estimado de preparación de una comanda, para informar al cliente sobre el tiempo de espera." | RF-009 | RNF-005, RNF-009, RNF-010 |
+| **HU-004** | "Como camarero, quiero consultar comandas activas filtradas por estado, para verificar su progreso y atender a los clientes." | RF-005, RF-006 | RNF-005, RNF-009, RNF-010 |
+| **HU-005** | "Como camarero, quiero cancelar una comanda si hay un error, para corregirlo antes o durante su procesamiento." | RF-012 | RNF-005, RNF-009, RNF-010 |
+| **HU-006** | "Como camarero, quiero recibir notificaciones cuando una comanda es rechazada por la cocina, para informar al cliente y tomar medidas." | RF-015, RF-016 | RNF-005, RNF-009, RNF-010 |
+| **HU-007** | "Como cocinero, quiero ver las comandas pendientes y urgentes en una lista clara, para priorizar mi trabajo en la cocina." | RF-005, RF-006, RF-008 | RNF-005, RNF-009, RNF-010 |
+| **HU-008** | "Como cocinero, quiero recibir notificaciones inmediatas de nuevas comandas, para no perderme ningún pedido incluso si estoy ocupado." | RF-003, RF-004 | RNF-005, RNF-009, RNF-010 |
+| **HU-009** | "Como cocinero, quiero marcar una comanda como en preparación o completada, para que el camarero sepa su estado actual." | RF-010, RF-011 | RNF-005, RNF-009, RNF-010 |
+| **HU-010** | "Como cocinero, quiero rechazar una comanda si no puedo prepararla, para notificar al camarero con un motivo claro." | RF-013, RF-014, RF-015, RF-016 | RNF-005, RNF-009, RNF-010 |
+| **HU-011** | "Como gerente, quiero asignar y gestionar turnos del personal en un calendario, para organizar el horario semanal de forma eficiente." | RF-026, RF-027, RF-028, RF-029 | RNF-005, RNF-009, RNF-010 |
+| **HU-012** | "Como gerente, quiero registrar y gestionar usuarios del equipo, para controlar el acceso al sistema según sus roles." | RF-039, RF-040, RF-041, RF-042 | RNF-006, RNF-007, RNF-009, RNF-010 |
+| **HU-013** | "Como dueño, quiero crear y editar productos en el inventario, para mantener un control completo de los recursos disponibles." | RF-018, RF-019, RF-020, RF-021 | RNF-005, RNF-009, RNF-010 |
+| **HU-014** | "Como dueño, quiero consultar el inventario y configurar alertas de stock bajo, para reabastecer a tiempo y evitar faltantes." | RF-022, RF-023, RF-024, RF-025 | RNF-005, RNF-009, RNF-010 |
+| **HU-015** | "Como dueño, quiero editar el menú digital y organizarlo por categorías, para mantenerlo actualizado con los platos disponibles." | RF-030, RF-031, RF-032, RF-033 | RNF-005, RNF-009, RNF-010 |
+| **HU-016** | "Como dueño, quiero generar un PDF del menú y compartirlo con un enlace o QR, para que los empleados lo distribuyan a los clientes fácilmente." | RF-035, RF-036, RF-037, RF-038 | RNF-005, RNF-009, RNF-010 |
+| **HU-017** | "Como dueño, quiero ver un resumen diario de comandas completadas, para analizar el rendimiento del restaurante." | RF-017 | RNF-005, RNF-009, RNF-010 |
+| **HU-018** | "Como dueño, quiero consultar el historial de acciones del sistema, para auditar cambios y detectar problemas." | RF-043, RF-044 | RNF-005, RNF-008, RNF-009, RNF-010 |
 
 ## Recursos necesarios
 
