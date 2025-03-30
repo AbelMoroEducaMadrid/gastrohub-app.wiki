@@ -316,14 +316,178 @@ A continuación, se presentan las historias de usuario que describen las necesid
 | **HU-017** | "Como dueño, quiero ver un resumen diario de comandas completadas, para analizar el rendimiento del restaurante." | RF-017 | RNF-005, RNF-009, RNF-010 |
 | **HU-018** | "Como dueño, quiero consultar el historial de acciones del sistema, para auditar cambios y detectar problemas." | RF-043, RF-044 | RNF-005, RNF-008, RNF-009, RNF-010 |
 
-## Recursos necesarios
+## Recursos y tecnologías necesarias
 
-- **Software**: IntelliJ Ultimate (backend), Android Studio (frontend), Docker Desktop, Git, Draw.io.  
-- **Hardware**: PC con Windows (mínimo 8GB RAM, para desarrollo y Docker).  
+## Herramientas y Tecnologías para "Gastro & Hub"
 
-## Tecnologías necesarias
+A continuación, se detallan las herramientas y tecnologías necesarias para el desarrollo, implementación y mantenimiento de "Gastro & Hub", justificadas según los requisitos funcionales (RF) y no funcionales (RNF) definidos.
 
-- **Desarrollo**: Java/Spring Boot (backend), Dart/Flutter (frontend).  
-- **Base de datos**: PostgreSQL.  
-- **Comunicaciones**: REST y WebSocket (tiempo real).  
-- **Despliegue**: Docker y Docker Compose.
+### Desarrollo Frontend
+
+- **Flutter**  
+  - *Descripción*: Framework de Google para aplicaciones multiplataforma con una sola base de código, usando Dart.  
+  - *Justificación*: Cumple RNF-001 (Android), RNF-003 (Windows) y RNF-004 (Linux), con diseño responsive. Soporta RF-001 (registro de comandas desde móvil) y RF-034 (lista desplegable del menú).  
+  - *Uso*: Interfaz para camareros, cocineros, gerente y dueño (HU-001 a HU-018).
+
+- **Dart**  
+  - *Descripción*: Lenguaje optimizado para UI, usado por Flutter.  
+  - *Justificación*: Implementa lógica frontend como RF-009 (cálculo de tiempo estimado) y RF-037 (generación de QR), asegurando RNF-009 (navegación intuitiva).  
+  - *Uso*: Lógica y validaciones en el cliente.
+
+### Desarrollo Backend
+
+- **Spring Boot**  
+  - *Descripción*: Framework de Java para aplicaciones backend robustas con configuración mínima.  
+  - *Justificación*: Soporta RF-002 (WebSocket), RF-043 (historial) y RNF-008 (logs con Logback). Facilita RNF-006 (BCrypt) y RNF-007 (JWT).  
+  - *Uso*: API REST y WebSocket para comandas, inventario, turnos, menú y usuarios.
+
+- **Java**  
+  - *Descripción*: Lenguaje robusto y portátil.  
+  - *Justificación*: Base de Spring Boot, ideal para RF-017 (informe diario) y RF-035 (PDF), compatible con RNF-005 (respuesta rápida).  
+  - *Uso*: Backend y reglas de negocio.
+
+### Base de Datos
+
+- **PostgreSQL**  
+  - *Descripción*: Base de datos relacional de código abierto con soporte JSON.  
+  - *Justificación*: Almacena comandas (RF-001), inventario (RF-018), turnos (RF-026), menú (RF-030) y usuarios (RF-039). Soporta RF-043 (historial JSON) y RNF-006 (contraseñas hasheadas).  
+  - *Uso*: Persistencia de datos.
+
+### Comunicaciones
+
+- **WebSocket (Spring WebSocket)**  
+  - *Descripción*: Protocolo y librería para comunicación bidireccional en tiempo real.  
+  - *Justificación*: Cumple RF-002, RF-003 (notificaciones a cocina) y RF-015 (notificaciones de rechazo), asegurando RNF-005.  
+  - *Uso*: Notificaciones entre camareros y cocineros.
+
+- **REST**  
+  - *Descripción*: Arquitectura para APIs basadas en HTTP.  
+  - *Justificación*: Soporta RF-035 (PDF del menú) y consultas como RF-005, alineado con RNF-005.  
+  - *Uso*: Endpoints de consulta y gestión.
+
+### Generación de Documentos y Códigos
+
+- **iTextPDF**  
+  - *Descripción*: Librería Java para generar PDFs dinámicos.  
+  - *Justificación*: Implementa RF-035 (PDF del menú) con formato A4, vinculado a HU-016.  
+  - *Uso*: Creación del PDF del menú.
+
+- **ZXing**  
+  - *Descripción*: Librería para generar y leer códigos QR.  
+  - *Justificación*: Soporta RF-037 (QR del menú) en PNG, usado en HU-016.  
+  - *Uso*: Generación de QR descargable.
+
+### Pruebas
+
+- **JUnit**  
+  - *Descripción*: Framework de pruebas unitarias para Java.  
+  - *Justificación*: Verifica RF-009 (cálculo de tiempo) y RF-014 (estado rechazada).  
+  - *Uso*: Pruebas unitarias del backend.
+
+- **Flutter Test**  
+  - *Descripción*: Framework de pruebas para Flutter.  
+  - *Justificación*: Valida RF-005 (consulta de comandas) y RNF-009 (navegación intuitiva).  
+  - *Uso*: Pruebas unitarias y de widgets en frontend.
+
+- **Postman**  
+  - *Descripción*: Herramienta para probar APIs REST y WebSocket.  
+  - *Justificación*: Mide RNF-005 (< 2s) y prueba RF-002, RF-035.  
+  - *Uso*: Pruebas manuales de APIs.
+
+- **JMeter**  
+  - *Descripción*: Herramienta de Apache para pruebas de carga y rendimiento.  
+  - *Justificación*: Valida RNF-005 (respuesta < 2s bajo carga de 100 usuarios) y RF-006 (< 1s), simulando uso concurrente en RF-002 (WebSocket).  
+  - *Uso*: Pruebas de estrés y rendimiento del sistema.
+
+- **Testcontainers**  
+  - *Descripción*: Librería para pruebas de integración con contenedores Docker.  
+  - *Justificación*: Verifica integración de RF-001 (registro), RF-002 (envío) y RF-043 (historial) con PostgreSQL en un entorno realista.  
+  - *Uso*: Pruebas automatizadas de flujos completos.
+
+### Control de Versiones y Colaboración
+
+- **Git**  
+  - *Descripción*: Sistema de control de versiones distribuido.  
+  - *Justificación*: Gestiona el código y documentación del equipo.  
+  - *Uso*: Repositorio del proyecto.
+
+- **GitHub**  
+  - *Descripción*: Plataforma para alojar repositorios Git.  
+  - *Justificación*: Hospeda el código y la Wiki (este `Analisis.md`).  
+  - *Uso*: Almacenamiento y documentación.
+
+### Entorno de Desarrollo
+
+- **Visual Studio Code (VS Code)**  
+  - *Descripción*: Editor ligero y personalizable para múltiples lenguajes.  
+  - *Justificación*: Soporta Dart/Flutter y Java con extensiones, útil para edición general y depuración junto a RF-001 y RF-002.  
+  - *Uso*: Editor principal para código y documentación.
+
+- **IntelliJ IDEA Ultimate**  
+  - *Descripción*: IDE avanzado para Java y Spring Boot.  
+  - *Justificación*: Desarrollo backend (RF-002, RF-043) y configuración de RNF-008 (logs).  
+  - *Uso*: Desarrollo y depuración del backend.
+
+- **Android Studio**  
+  - *Descripción*: IDE para desarrollo Android y Flutter.  
+  - *Justificación*: Emulador para RNF-001 (Android) y herramientas para RF-001, RF-034.  
+  - *Uso*: Desarrollo y pruebas del frontend en Android.
+
+### Despliegue
+
+- **Docker**  
+  - *Descripción*: Plataforma para contenedores que empaqueta aplicaciones.  
+  - *Justificación*: Consistencia para PostgreSQL y Spring Boot, soportando RNF-005.  
+  - *Uso*: Empaquetado del backend y base de datos.
+
+- **Docker Compose**  
+  - *Descripción*: Herramienta para definir y ejecutar aplicaciones multicontenedor.  
+  - *Justificación*: Orquesta backend, base de datos y comunicaciones en local/production, alineado con RF-002 y RNF-005.  
+  - *Uso*: Configuración de despliegue local.
+
+- **Servicios en la Nube (AWS, GCP, Azure, etc.)**  
+  - *Descripción*: Plataformas para hospedaje en producción.  
+  - *Justificación*: Posible escalado futuro para RF-002 (WebSocket) y RNF-005 (respuesta rápida).  
+  - *Uso*: Despliegue en producción (opcional).
+
+### Accesibilidad y Usabilidad
+
+- **WebAIM Contrast Checker**  
+  - *Descripción*: Herramienta para verificar contraste de colores.  
+  - *Justificación*: Cumple RNF-011 (WCAG 2.1 nivel A).  
+  - *Uso*: Validación de diseño accesible.
+
+- **TalkBack**  
+  - *Descripción*: Lector de pantalla nativo de Android.  
+  - *Justificación*: Verifica RNF-013 (etiquetas descriptivas) en Flutter.  
+  - *Uso*: Pruebas de accesibilidad en Android.
+
+### Documentación y Gestión
+
+- **Draw.io**  
+  - *Descripción*: Herramienta online para crear diagramas.  
+  - *Justificación*: Documentación visual de arquitectura, flujos y modelos de datos (RF-001 a RF-044).  
+  - *Uso*: Diagramas en la Wiki.
+
+- **Microsoft Word**  
+  - *Descripción*: Procesador de texto para documentación formal.  
+  - *Justificación*: Redacción de informes y documentación externa vinculada a HU-017 (resumen diario).  
+  - *Uso*: Documentos oficiales.
+
+- **Wiki de GitHub**  
+  - *Descripción*: Sección de GitHub para documentación colaborativa.  
+  - *Justificación*: Almacena este `Analisis.md` y otros documentos del proyecto.  
+  - *Uso*: Documentación viva del sistema.
+
+- **Trello**  
+  - *Descripción*: Herramienta de gestión de tareas con tableros Kanban.  
+  - *Justificación*: Organiza HU-001 a HU-018 y seguimiento de requisitos.  
+  - *Uso*: Planificación y seguimiento.
+
+### Hardware
+
+- **PC con Windows**  
+  - *Descripción*: Equipo de desarrollo con mínimo 8GB RAM y procesador decente (ej. 2GHz).  
+  - *Justificación*: Ejecuta Docker, IntelliJ, Android Studio y VS Code, compatible con RNF-003 (Windows).  
+  - *Uso*: Desarrollo, pruebas y despliegue local.
+  
