@@ -1,4 +1,5 @@
 ## ¿Qué hará la aplicación?
+
 "Gastro & Hub" será una herramienta integral para la operativa hostelera, con foco en tiempo real y facilidad de uso. Permitirá a bares y restaurantes gestionar comandas, inventario, turnos y menús de manera eficiente, centralizando la operativa en una solución tecnológica accesible y escalable.
 
 ## Requisitos que debe cumplir la aplicación
@@ -6,160 +7,317 @@
 ### Requisitos Funcionales
 
 #### Gestión de Comandas
-El sistema debe permitir la gestión eficiente de las comandas en un restaurante, desde su registro hasta su finalización, incluyendo notificaciones y modificaciones en tiempo real.
 
-- **RF-001**: Registrar y enviar comandas desde dispositivos móviles a la cocina en tiempo real usando WebSocket.  
-  - *Descripción*: El camarero podrá registrar una comanda desde su dispositivo móvil, seleccionando ítems del menú, y enviarla instantáneamente a la cocina.  
-  - *Datos*: Ítems seleccionados, mesa, timestamp, notas opcionales (ej. "sin sal").  
+- **RF-001**: Registrar una comanda desde un dispositivo móvil en la interfaz del camarero.  
+  - *Descripción*: El camarero selecciona ítems del menú, indica la mesa y añade notas opcionales en una pantalla específica, generando un registro con un ID único.  
+  - *Datos*: `id_comanda (auto-generado), id_usuario (FK), numero_mesa (entero 1-99), lista_items (array de id_item y cantidad), notas (texto, máx. 100 caracteres), timestamp (ISO 8601)`.  
+  - *Condición*: La comanda se guarda localmente antes de enviarse.
 
-- **RF-002**: Notificar a la cocina automáticamente cuando se registra una nueva comanda.  
-  - *Descripción*: Al enviar una comanda, el sistema notificará al cocinero mediante WebSocket y, opcionalmente, notificaciones push en el frontend.  
-  - *Datos*: ID de comanda, ítems, timestamp.  
+- **RF-002**: Enviar una comanda registrada a la cocina mediante WebSocket.  
+  - *Descripción*: Una vez registrada (RF-001), la comanda se transmite instantáneamente a la cocina a través de un canal WebSocket específico.  
+  - *Datos*: `id_comanda, lista_items, numero_mesa, notas, timestamp`.  
+  - *Condición*: Requiere conexión activa; si falla, se reintenta cada 5 segundos.
 
-- **RF-003**: Recuperar comandas filtradas por estado (pendiente, en preparación, completada) desde la base de datos.  
-  - *Descripción*: El sistema permitirá consultar comandas según su estado actual, con filtros opcionales por mesa o fecha.  
-  - *Criterios*: Estado, mesa (opcional), rango de fechas (opcional).  
+- **RF-003**: Notificar a la cocina mediante WebSocket sobre una nueva comanda enviada.  
+  - *Descripción*: El sistema emite una notificación automática al canal WebSocket de la cocina al recibir una comanda (RF-002), mostrando un resumen en la interfaz del cocinero.  
+  - *Datos*: `id_comanda, lista_items (nombres), timestamp`.  
+  - *Condición*: La notificación es visible hasta que el cocinero la reconoce.
 
-- **RF-004**: Permitir al cocinero marcar una comanda como "en preparación" o "completada" desde la interfaz.  
-  - *Descripción*: El cocinero podrá actualizar el estado de una comanda para reflejar su progreso.  
-  - *Datos*: ID de comanda, nuevo estado, timestamp.  
+- **RF-004**: Enviar una notificación push opcional al cocinero para nuevas comandas.  
+  - *Descripción*: Además del WebSocket (RF-003), el cocinero recibe una notificación push en su dispositivo si está configurada, con un resumen breve.  
+  - *Datos*: `id_comanda, mensaje ("Nueva comanda #ID")`.  
+  - *Condición*: Configurable por usuario en ajustes.
 
-- **RF-005**: Añadir notas personalizadas a las comandas.  
-  - *Descripción*: El camarero podrá incluir notas específicas (ej. "rápido", "sin gluten") al registrar o modificar una comanda.  
-  - *Datos*: ID de comanda, texto de la nota.  
+- **RF-005**: Consultar comandas filtradas por estado desde la interfaz.  
+  - *Descripción*: El usuario (camarero o cocinero) verá una lista de comandas filtradas por estado actual, con opción de filtrar por mesa o fecha.  
+  - *Datos*: `estado (pendiente/en_preparacion/completada/rechazada), numero_mesa (opcional), fecha (rango, YYYY-MM-DD)`.  
+  - *Condición*: Devuelve hasta 50 comandas por consulta, ordenadas por timestamp descendente.
 
-- **RF-006**: Permitir al camarero cancelar una comanda antes de que la cocina la procese, con motivo registrado.  
-  - *Descripción*: El camarero podrá eliminar una comanda pendiente, indicando un motivo (ej. "error del cliente"), con confirmación expresa.  
-  - *Datos*: ID de comanda, motivo de cancelación.  
+- **RF-006**: Responder a consultas de comandas en menos de 1 segundo desde la interfaz.  
+  - *Descripción*: Al consultar comandas filtradas por estado (RF-005), el sistema devuelve los resultados en la interfaz en menos de 1 segundo para hasta 1,000 comandas activas.  
+  - *Datos*: `estado, numero_mesa (opcional), fecha (opcional), lista_resultados`.  
+  - *Condición*: Medido en red local con latencia < 50ms.
 
-- **RF-007**: Mostrar el tiempo estimado de preparación de una comanda basado en ítems seleccionados.  
-  - *Descripción*: El sistema calculará y mostrará un tiempo estimado (ej. 15 min) según los ítems de la comanda.  
-  - *Datos*: ID de comanda, tiempo estimado (calculado).  
+- **RF-007**: Añadir una nota personalizada a una comanda existente desde la interfaz del camarero.  
+  - *Descripción*: El camarero edita una comanda pendiente para incluir o modificar una nota antes de que la cocina la procese.  
+  - *Datos*: `id_comanda, notas (texto, máx. 100 caracteres), timestamp_modificacion`.  
+  - *Condición*: Solo editable si el estado es "pendiente".
 
-- **RF-008**: Implementar un sistema de prioridades para comandas urgentes.  
-  - *Descripción*: El camarero podrá marcar una comanda como "urgente" para priorizarla en la cocina.  
-  - *Datos*: ID de comanda, indicador de prioridad.  
+- **RF-008**: Marcar una comanda como urgente desde la interfaz del camarero.  
+  - *Descripción*: El camarero activa un indicador de prioridad al registrar o editar una comanda, resaltándola en la vista de la cocina.  
+  - *Datos*: `id_comanda, prioridad (booleano, predeterminado false)`.  
+  - *Condición*: Máximo 5 comandas urgentes simultáneas por turno.
 
-- **RF-009**: Generar un resumen diario de comandas completadas para el dueño.  
-  - *Descripción*: El sistema mostrará un informe diario con número de comandas, ítems más pedidos y total de ingresos estimados.  
-  - *Datos*: Fecha, total comandas, ítems más frecuentes.  
+- **RF-009**: Calcular y mostrar el tiempo estimado de preparación de una comanda.  
+  - *Descripción*: Al registrar una comanda (RF-001), el sistema suma el tiempo predefinido de cada ítem (en minutos) y lo muestra al camarero.  
+  - *Datos*: `id_comanda, tiempo_estimado (entero en minutos, calculado)`.  
+  - *Ejemplo*: "Hamburguesa (10 min) + Refresco (2 min) = 12 min".
+
+- **RF-010**: Actualizar el estado de una comanda a "en preparación" desde la interfaz del cocinero.  
+  - *Descripción*: El cocinero selecciona una comanda pendiente y la marca como "en preparación" con un botón, actualizando la base de datos.  
+  - *Datos*: `id_comanda, estado (en_preparacion), timestamp_actualizacion`.  
+  - *Condición*: Solo comandas en "pendiente" pueden cambiarse.
+
+- **RF-011**: Actualizar el estado de una comanda a "completada" desde la interfaz del cocinero.  
+  - *Descripción*: El cocinero marca una comanda como "completada" al finalizarla, actualizando la base de datos y notificando al camarero.  
+  - *Datos*: `id_comanda, estado (completada), timestamp_actualizacion`.  
+  - *Condición*: Solo comandas en "en preparación" pueden cambiarse.
+
+- **RF-012**: Cancelar una comanda desde la interfaz del camarero.  
+  - *Descripción*: El camarero elimina una comanda, registrando un motivo y solicitando confirmación.  
+  - *Datos*: `id_comanda, motivo_cancelacion (texto, máx. 50 caracteres), timestamp_cancelacion`.  
+  - *Condición*: Requiere confirmación mediante botón "Sí/No".
+
+- **RF-013**: Rechazar una comanda desde la interfaz del cocinero.  
+  - *Descripción*: El cocinero selecciona una comanda en estado "pendiente" o "en preparación" y la rechaza, registrando un motivo obligatorio en un campo de texto.  
+  - *Datos*: `id_comanda, motivo_rechazo (texto, máx. 50 caracteres), id_usuario (FK del cocinero), timestamp_rechazo (ISO 8601)`.  
+  - *Condición*: Requiere confirmación mediante botón "Sí/No" antes de procesar el rechazo.
+
+- **RF-014**: Actualizar el estado de una comanda a "rechazada" en la base de datos.  
+  - *Descripción*: Tras confirmar el rechazo (RF-013), el sistema cambia el estado de la comanda a "rechazada" y guarda los detalles del rechazo.  
+  - *Datos*: `id_comanda, estado (rechazada), motivo_rechazo, timestamp_rechazo`.  
+  - *Condición*: Solo comandas en "pendiente" o "en preparación" pueden ser rechazadas.
+
+- **RF-015**: Notificar al camarero mediante WebSocket sobre una comanda rechazada.  
+  - *Descripción*: Una vez rechazada la comanda (RF-014), el sistema envía una notificación automática al canal WebSocket del camarero que la registró, mostrando el motivo del rechazo.  
+  - *Datos*: `id_comanda, motivo_rechazo, timestamp_rechazo`.  
+  - *Condición*: La notificación aparece en la interfaz del camarero hasta que se reconoce manualmente.
+
+- **RF-016**: Enviar una notificación push opcional al camarero sobre una comanda rechazada.  
+  - *Descripción*: Además de la notificación WebSocket (RF-015), el camarero recibe una notificación push en su dispositivo si está configurada, con un resumen del rechazo.  
+  - *Datos*: `id_comanda, mensaje ("Comanda #ID rechazada: [motivo]")`.  
+  - *Condición*: Configurable por usuario en ajustes, enviada en < 2 segundos tras el rechazo.
+
+- **RF-017**: Generar un informe diario de comandas completadas para el dueño.  
+  - *Descripción*: El sistema compila un informe al final del día con estadísticas de comandas completadas, accesible desde la interfaz del dueño.  
+  - *Datos*: `fecha (YYYY-MM-DD), total_comandas (entero), items_mas_pedidos (lista top 5), ingresos_estimados (decimal)`.  
+  - *Condición*: Solo muestra datos de comandas con estado "completada".
 
 #### Gestión de Inventario
-El sistema debe permitir la gestión básica del inventario del restaurante, actualizando existencias y alertando sobre niveles bajos.
 
-- **RF-010**: Gestionar un inventario básico, permitiendo añadir y restar existencias de productos tras cada comanda.  
-  - *Descripción*: El sistema registrará entradas (reabastecimiento) y salidas (consumo por comandas) de productos en el inventario.  
-  - *Datos*: ID de producto, cantidad, tipo de operación (entrada/salida).  
+- **RF-018**: Crear un nuevo producto en el inventario desde la interfaz del dueño.  
+  - *Descripción*: El dueño registra un producto nuevo con nombre, stock inicial y umbral mínimo en un formulario.  
+  - *Datos*: `id_producto (auto-generado), nombre (texto, máx. 50 caracteres), stock_inicial (entero positivo), umbral_minimo (entero positivo)`.  
+  - *Condición*: Nombre único entre productos.
 
-- **RF-011**: Actualizar el stock del inventario automáticamente al completar una comanda.  
-  - *Descripción*: Al marcar una comanda como completada, el sistema restará los ítems usados del inventario.  
-  - *Datos*: ID de comanda, ítems consumidos, cantidades.  
+- **RF-019**: Registrar manualmente una entrada de stock en el inventario desde la interfaz del dueño.  
+  - *Descripción*: El dueño añade una cantidad de un producto al inventario, actualizando el stock actual.  
+  - *Datos*: `id_producto, cantidad (entero positivo), timestamp_entrada`.  
+  - *Condición*: Producto debe existir previamente.
 
-- **RF-012**: Permitir al dueño ver el estado actual del inventario en una pantalla dedicada.  
-  - *Descripción*: El dueño podrá consultar el stock actual, filtrando por productos agotados o bajos.  
-  - *Criterios*: Estado (todos, bajo, agotado), nombre del producto (opcional).  
+- **RF-020**: Modificar los datos de un producto existente en el inventario desde la interfaz del dueño.  
+  - *Descripción*: El dueño edita nombre, stock o umbral de un producto ya creado, con confirmación.  
+  - *Datos*: `id_producto, nombre (nuevo), stock (nuevo), umbral_minimo (nuevo), timestamp_modificacion`.  
+  - *Condición*: Stock no puede ser negativo.
 
-- **RF-013**: Enviar alertas al dueño cuando el inventario de un ítem esté por debajo de un umbral definido.  
-  - *Descripción*: El sistema notificará al dueño (vía interfaz o push) si un producto cae por debajo de un nivel mínimo establecido.  
-  - *Datos*: ID de producto, stock actual, umbral mínimo.  
+- **RF-021**: Eliminar un producto del inventario desde la interfaz del dueño.  
+  - *Descripción*: El dueño borra un producto del inventario, con confirmación explícita.  
+  - *Datos*: `id_producto, timestamp_eliminacion`.  
+  - *Condición*: Solo productos sin comandas activas asociadas.
+
+- **RF-022**: Consultar el estado actual del inventario desde una pantalla dedicada.  
+  - *Descripción*: El dueño ve una lista de productos con su stock, filtrable por estado (todos, bajo, agotado) o nombre.  
+  - *Datos*: `id_producto, nombre, stock (entero), estado (calculado: bajo si < umbral, agotado si = 0)`.  
+  - *Condición*: Lista paginada, 20 productos por página.
+
+- **RF-023**: Configurar un umbral mínimo de stock para un producto desde la interfaz del dueño.  
+  - *Descripción*: El dueño define un nivel mínimo para cada producto, usado para alertas.  
+  - *Datos*: `id_producto, umbral_minimo (entero positivo)`.  
+  - *Condición*: Umbral no puede superar el stock actual.
+
+- **RF-024**: Restar stock del inventario al completar una comanda.  
+  - *Descripción*: Al marcar una comanda como "completada" (RF-011), el sistema resta automáticamente la cantidad de cada ítem usado del inventario.  
+  - *Datos*: `id_comanda, lista_items (id_item, cantidad), timestamp_resta`.  
+  - *Condición*: Si el stock llega a 0, se marca como "agotado".
+
+- **RF-025**: Notificar al dueño cuando el stock de un producto cae por debajo del umbral mínimo.  
+  - *Descripción*: Tras restar stock (RF-024), si el nivel baja del umbral (RF-023), se muestra una alerta en la interfaz del dueño.  
+  - *Datos*: `id_producto, nombre, stock_actual, umbral_minimo`.  
+  - *Condición*: Alerta persistente hasta reabastecimiento o desactivación manual.
 
 #### Gestión de Turnos
-El sistema debe permitir la asignación y visualización de turnos del personal del restaurante.
 
-- **RF-014**: Asignar y visualizar turnos del personal en un calendario o lista editable.  
-  - *Descripción*: El gerente podrá crear y consultar turnos para camareros y cocineros en un formato visual (calendario o lista).  
-  - *Datos*: ID de usuario, fecha, hora inicio, hora fin.  
+- **RF-026**: Crear un turno para un empleado desde la interfaz del gerente.  
+  - *Descripción*: El gerente asigna un turno a un usuario en un calendario o formulario, especificando fecha y horas.  
+  - *Datos*: `id_turno (auto-generado), id_usuario (FK), fecha (YYYY-MM-DD), hora_inicio (HH:MM), hora_fin (HH:MM)`.  
+  - *Condición*: No permite solapamiento con otros turnos del mismo usuario.
 
-- **RF-015**: Permitir al gerente modificar o eliminar turnos existentes.  
-  - *Descripción*: El sistema habilitará la edición o baja de turnos, con confirmación para eliminaciones.  
-  - *Datos*: ID de turno, nuevos datos o confirmación de baja.  
+- **RF-027**: Modificar un turno existente desde la interfaz del gerente.  
+  - *Descripción*: El gerente edita la fecha u horas de un turno ya creado, con confirmación.  
+  - *Datos*: `id_turno, fecha (nueva), hora_inicio (nueva), hora_fin (nueva), timestamp_modificacion`.  
+  - *Condición*: Solo turnos futuros son editables.
 
-- **RF-016**: Mostrar una vista semanal de turnos asignados por empleado.  
-  - *Descripción*: El sistema generará un resumen semanal de turnos por usuario para facilitar la planificación.  
-  - *Datos*: Semana, ID de usuario, lista de turnos.  
+- **RF-028**: Eliminar un turno existente desde la interfaz del gerente.  
+  - *Descripción*: El gerente borra un turno, con confirmación explícita.  
+  - *Datos*: `id_turno, timestamp_eliminacion`.  
+  - *Condición*: Solo turnos futuros pueden eliminarse.
+
+- **RF-029**: Mostrar una vista semanal de turnos por empleado en la interfaz del gerente.  
+  - *Descripción*: El sistema genera un calendario o lista de turnos asignados para una semana seleccionada, filtrable por usuario.  
+  - *Datos*: `semana (YYYY-WW), id_usuario (opcional), lista_turnos (id_turno, fecha, hora_inicio, hora_fin)`.  
+  - *Condición*: Muestra hasta 7 días, ordenados cronológicamente.
 
 #### Gestión de Menú
-El sistema debe permitir la gestión dinámica del menú digital del restaurante.
 
-- **RF-017**: Permitir al dueño editar el menú digital (añadir, modificar o eliminar ítems) desde una interfaz gráfica.  
-  - *Descripción*: El dueño podrá gestionar los ítems del menú, incluyendo nombre, precio y categoría.  
-  - *Datos*: ID de ítem, nombre, precio, categoría, acción (alta/modificación/baja).  
+- **RF-030**: Crear una categoría para el menú desde la interfaz del dueño.  
+  - *Descripción*: El dueño añade una categoría para organizar ítems.  
+  - *Datos*: `id_categoria (auto-generado), nombre (texto, máx. 30 caracteres)`.  
+  - *Condición*: Nombre único entre categorías.
 
-- **RF-018**: Implementar un sistema de categorías en el menú para facilitar la navegación.  
-  - *Descripción*: El menú se organizará en categorías (ej. entrantes, bebidas) visibles en la interfaz de registro de comandas.  
-  - *Datos*: ID de categoría, nombre, ítems asociados.  
+- **RF-031**: Añadir un nuevo ítem al menú digital desde la interfaz del dueño.  
+  - *Descripción*: El dueño crea un ítem con nombre, precio y categoría en un formulario.  
+  - *Datos*: `id_item (auto-generado), nombre (texto, máx. 50 caracteres), precio (decimal, 2 decimales), id_categoria (FK)`.  
+  - *Condición*: Nombre único dentro de la categoría.
 
-- **RF-019**: Mostrar una lista desplegable de ítems del menú en la pantalla de registro de comandas.  
-  - *Descripción*: El camarero verá los ítems organizados por categoría en un desplegable al crear una comanda.  
-  - *Datos*: Lista de ítems activos, categorías.  
+- **RF-032**: Modificar un ítem existente del menú desde la interfaz del dueño.  
+  - *Descripción*: El dueño edita nombre, precio o categoría de un ítem ya creado.  
+  - *Datos*: `id_item, nombre (nuevo), precio (nuevo), id_categoria (nueva), timestamp_modificacion`.  
+  - *Condición*: No permite duplicados de nombre en la misma categoría.
+
+- **RF-033**: Eliminar un ítem del menú desde la interfaz del dueño.  
+  - *Descripción*: El dueño borra un ítem, con confirmación explícita.  
+  - *Datos*: `id_item, timestamp_eliminacion`.  
+  - *Condición*: Solo ítems sin comandas activas asociadas.
+
+- **RF-034**: Mostrar una lista desplegable de ítems organizados por categoría al registrar una comanda.  
+  - *Descripción*: La interfaz del camarero muestra un desplegable con categorías y sus ítems activos para seleccionar al crear una comanda.  
+  - *Datos*: `lista_categorias (id_categoria, nombre), lista_items (id_item, nombre, precio)`.  
+  - *Condición*: Solo ítems activos (no eliminados) son visibles.
+
+- **RF-035**: Generar un documento PDF del menú digital desde la API.  
+  - *Descripción*: La API crea un PDF con todas las categorías e ítems activos del menú, incluyendo nombre, precio y descripción (si existe), al solicitarlo un empleado.  
+  - *Datos*: `fecha_generacion (YYYY-MM-DD), lista_categorias (id_categoria, nombre), lista_items (nombre, precio)`.  
+  - *Condición*: Formato A4, fuente legible (ej. Arial 12), generado en < 5 segundos.
+
+- **RF-036**: Proporcionar un enlace público para descargar el PDF del menú desde la interfaz.  
+  - *Descripción*: La interfaz muestra un enlace único y accesible (ej. URL corta) para descargar el PDF más reciente, visible para todos los empleados autenticados.  
+  - *Datos*: `url_pdf (texto, ej. "http://app.gastrohub/menu.pdf"), timestamp_generacion`.  
+  - *Condición*: Enlace válido por 24 horas o hasta nueva generación.
+
+- **RF-037**: Generar un código QR que apunte al enlace del PDF del menú.  
+  - *Descripción*: La interfaz genera un QR escaneable que redirige al enlace del PDF (RF-036), accesible para todos los empleados autenticados.  
+  - *Datos*: `url_pdf, imagen_qr (formato PNG, 200x200 px)`.  
+  - *Condición*: QR generado junto al PDF, descargable como imagen.
+
+- **RF-038**: Mostrar el enlace y el QR del menú en una pantalla accesible para todos los empleados.  
+  - *Descripción*: Una sección dedicada en la interfaz (ej. "Compartir Menú") muestra el enlace y el QR actualizados para que cualquier empleado los use o comparta con clientes.  
+  - *Datos*: `url_pdf, imagen_qr`.  
+  - *Condición*: Visible tras login, sin restricciones de rol.
 
 #### Gestión de Usuarios
-El sistema debe gestionar los usuarios del restaurante con roles diferenciados.
 
-- **RF-020**: Soportar múltiples usuarios con roles diferenciados (dueño, camarero, cocinero) mediante autenticación.  
-  - *Descripción*: El sistema permitirá el acceso según roles, con permisos específicos (ej. solo el dueño edita el menú).  
-  - *Datos*: ID de usuario, nombre, rol, credenciales.  
+- **RF-039**: Autenticar a un usuario mediante login desde la interfaz.  
+  - *Descripción*: El usuario introduce credenciales en una pantalla de login para acceder según su rol.  
+  - *Datos*: `nombre_usuario (texto, máx. 20 caracteres), contraseña (hasheada, min. 8 caracteres)`.  
+  - *Condición*: Bloquea tras 3 intentos fallidos por 5 minutos.
 
-- **RF-021**: Diseñar una pantalla de login con campos para usuario y contraseña, y botón de acceso.  
-  - *Descripción*: Los usuarios iniciarán sesión con credenciales únicas para acceder al sistema.  
-  - *Datos*: Nombre de usuario, contraseña.  
+- **RF-040**: Crear un nuevo usuario desde la interfaz del dueño.  
+  - *Descripción*: El dueño registra un empleado con rol, nombre y credenciales iniciales.  
+  - *Datos*: `id_usuario (auto-generado), nombre (texto, máx. 50 caracteres), rol (dueño/camarero/cocinero), nombre_usuario, contraseña_inicial`.  
+  - *Condición*: Nombre de usuario único.
 
-- **RF-022**: Permitir al dueño registrar nuevos usuarios para su equipo.  
-  - *Descripción*: El dueño podrá crear cuentas para camareros y cocineros desde la interfaz.  
-  - *Datos*: Nombre, rol, usuario, contraseña inicial.  
+- **RF-041**: Modificar los datos de un usuario existente desde la interfaz del dueño.  
+  - *Descripción*: El dueño edita nombre, rol o contraseña de un usuario, con confirmación.  
+  - *Datos*: `id_usuario, nombre (nuevo), rol (nuevo), contraseña (nueva), timestamp_modificacion`.  
+  - *Condición*: No permite cambiar el propio rol del dueño.
 
-- **RF-023**: Habilitar la modificación o eliminación de cuentas de usuario por el dueño.  
-  - *Descripción*: El dueño podrá editar datos de usuarios o darlos de baja, con confirmación para eliminaciones.  
-  - *Datos*: ID de usuario, nuevos datos o confirmación de baja.  
+- **RF-042**: Eliminar un usuario existente desde la interfaz del dueño.  
+  - *Descripción*: El dueño da de baja un usuario, con confirmación explícita.  
+  - *Datos*: `id_usuario, timestamp_eliminacion`.  
+  - *Condición*: No permite eliminar al propio usuario dueño.
 
 #### Gestión Operativa
-El sistema debe incluir funcionalidades operativas adicionales para su correcto funcionamiento.
 
-- **RF-024**: Registrar un historial de cambios en una tabla de la base de datos para auditoría del dueño.  
-  - *Descripción*: El sistema almacenará un log de todas las acciones clave (creación de comanda, cambio de estado, modificación de inventario, etc.), indicando quién las realizó y cuándo, para que el dueño pueda consultarlo.  
-  - *Datos*: ID de acción, tipo de acción (ej. "crear comanda"), ID de usuario, timestamp, detalles (ej. ID de comanda afectada).  
+- **RF-043**: Registrar automáticamente una acción clave en el historial de la base de datos.  
+  - *Descripción*: Cada acción definida (crear comanda, cambiar estado, modificar inventario, etc.) genera un registro en la tabla de historial con detalles.  
+  - *Datos*: `id_accion (auto-generado), id_usuario (FK), tipo_accion (enum: crear_comanda, cambiar_estado, etc.), timestamp (ISO 8601), detalles (JSON con datos específicos, ej. {"id_comanda": 123})`.  
+  - *Condición*: Registro obligatorio para todas las acciones CRUD.
+
+- **RF-044**: Consultar el historial de acciones desde la interfaz del dueño.  
+  - *Descripción*: El dueño ve una lista de acciones registradas, filtrable por usuario, tipo de acción o fecha.  
+  - *Datos*: `id_accion, id_usuario, tipo_accion, timestamp, detalles`.  
+  - *Condición*: Lista paginada, 50 acciones por página, ordenada por timestamp descendente.
 
 ### Requisitos No Funcionales
 
-- **RNF-001**: Funcionar en múltiples plataformas (Android, iOS, Windows y Linux) usando Flutter con diseño responsive.  
-  - *Descripción*: La interfaz debe adaptarse a distintos dispositivos sin pérdida de funcionalidad.  
+- **RNF-001**: Soportar ejecución en Android con Flutter.  
+  - *Descripción*: La app debe compilar y ejecutarse sin errores en Android (mínimo API 21), con diseño responsive que ajuste elementos al tamaño de pantalla.  
+  - *Criterio*: Probado en emulador Android Studio.
 
-- **RNF-002**: Implementar índices en la base de datos para optimizar consultas frecuentes (ej. por restaurante o estado).  
-  - *Descripción*: Las consultas de comandas e inventario deben ser eficientes.  
+- **RNF-002**: Soportar ejecución en iOS con Flutter.  
+  - *Descripción*: La app debe compilar y ejecutarse sin errores en iOS (mínimo 12.0), con diseño responsive.  
+  - *Criterio*: Probado en simulador Xcode.
 
-- **RNF-003**: Asegurar la integridad referencial entre tablas mediante claves foráneas.  
-  - *Descripción*: Los datos (ej. comandas y usuarios) deben mantenerse consistentes.  
+- **RNF-003**: Soportar ejecución en Windows con Flutter.  
+  - *Descripción*: La app debe compilar y ejecutarse sin errores en Windows (mínimo 10), con diseño responsive.  
+  - *Criterio*: Probado en Windows 10/11.
 
-- **RNF-004**: Garantizar que la autenticación use cifrado seguro (ej. JWT o contraseñas hasheadas).  
-  - *Descripción*: Los datos de acceso deben estar protegidos contra accesos no autorizados.  
+- **RNF-004**: Soportar ejecución en Linux con Flutter.  
+  - *Descripción*: La app debe compilar y ejecutarse sin errores en Linux (Ubuntu 20.04+), con diseño responsive.  
+  - *Criterio*: Probado en Ubuntu 20.04+.
 
-- **RNF-005**: Implementar logs en el backend para rastrear errores y acciones clave (ej. login fallido, comanda enviada).  
-  - *Descripción*: El sistema debe registrar eventos para depuración y auditoría.  
+- **RNF-005**: Garantizar tiempos de respuesta rápidos para consultas frecuentes.  
+  - *Descripción*: El sistema debe garantizar que todas las operaciones críticas (registro de comandas, actualización de estados, consultas de inventario) tengan un tiempo de respuesta promedio inferior a 2 segundos bajo carga normal (100 usuarios concurrentes, 10,000 registros).  
+  - *Criterio*: Medido con Postman en un entorno local (CPU 2GHz, 8GB RAM).
+
+- **RNF-006**: Almacenar contraseñas con cifrado seguro.  
+  - *Descripción*: Las contraseñas de los usuarios deben almacenarse hasheadas utilizando BCrypt con una sal de 12 rondas para garantizar su seguridad.  
+  - *Criterio*: No se exponen contraseñas en texto plano en la base de datos ni en logs.
+
+- **RNF-007**: Gestionar sesiones con tokens seguros.  
+  - *Descripción*: Las sesiones de usuario deben usar tokens JWT con una expiración de 24 horas para autenticación segura en la aplicación.  
+  - *Criterio*: Los tokens no exponen datos sensibles en respuestas API y son validados en cada solicitud.
+
+- **RNF-008**: Registrar logs de errores y acciones clave en el backend.  
+  - *Descripción*: El backend genera logs en formato JSON para errores (excepciones) y acciones (login, envío de comanda) en un archivo `app.log`, con nivel DEBUG y rotación diaria.  
+  - *Criterio*: Implementado con Logback en Spring Boot.
+
+- **RNF-009**: Garantizar una navegación intuitiva en la interfaz basada en ISO 9241-11.  
+  - *Descripción*: Las acciones principales (registrar comanda, consultar inventario, ver turnos) deben ser accesibles en un máximo de 3 clics o toques desde la pantalla principal, con etiquetas claras y consistentes (ej. "Nueva Comanda", "Inventario").  
+  - *Criterio*: Validado mediante pruebas con usuarios reales que completen tareas sin asistencia en < 1 minuto.
+
+- **RNF-010**: Proporcionar retroalimentación inmediata al usuario según ISO 9241-11.  
+  - *Descripción*: Cada acción (enviar comanda, actualizar estado, guardar cambios) debe mostrar una confirmación visual o sonora (ej. "Comanda enviada") en menos de 0.5 segundos tras ejecutarse.  
+  - *Criterio*: Verificado en pruebas de sistema con temporizador.
+
+- **RNF-011**: Cumplir con el nivel A de WCAG 2.1 para contraste de color (ISO/IEC 40500).  
+  - *Descripción*: Los textos y elementos interactivos (botones, listas) deben tener un contraste mínimo de 4.5:1 contra el fondo (ej. texto negro sobre fondo blanco), asegurando legibilidad para usuarios con visión reducida.  
+  - *Criterio*: Comprobado con WebAIM Contrast Checker.
+
+- **RNF-012**: Soportar navegación por teclado según WCAG 2.1 (ISO/IEC 40500).  
+  - *Descripción*: Todas las funcionalidades (login, registro de comandas, gestión de menú) deben ser operables solo con teclado (teclas Tab, Enter, flechas), con un foco visible en los elementos activos.  
+  - *Criterio*: Probado en Flutter con emuladores en cada SO soportado.
+
+- **RNF-013**: Incluir etiquetas descriptivas para accesibilidad conforme a WCAG 2.1 (ISO/IEC 40500).  
+  - *Descripción*: Los campos de formulario (ej. usuario, contraseña) y botones deben tener etiquetas legibles por lectores de pantalla (ej. "Campo de usuario", "Botón Enviar"), compatibles con herramientas como TalkBack (Android) o VoiceOver (iOS).  
+  - *Criterio*: Validado con un lector de pantalla en al menos dos plataformas.
 
 ### Historias de Usuario
 A continuación, se presentan las historias de usuario que describen las necesidades de los usuarios de "Gastro & Hub", vinculadas a los requisitos definidos.
 
 | Historia de Usuario | Requisitos Funcionales Relacionados          | Requisitos No Funcionales Relacionados |
 |---------------------|---------------------------------------------|----------------------------------------|
-| **HU-001**: "Como camarero, quiero registrar una comanda desde mi móvil, para que la cocina la prepare rápidamente." | RF-001, RF-002, RF-005, RF-019, RF-024      | RNF-001                                |
-| **HU-002**: "Como cocinero, quiero ver las comandas pendientes en una lista, para priorizar mi trabajo en la cocina." | RF-003, RF-004, RF-024                      | RNF-002                                |
-| **HU-003**: "Como dueño, quiero editar el menú digital desde mi dispositivo, para mantenerlo actualizado con los platos disponibles." | RF-017, RF-018, RF-024                      | RNF-001                                |
-| **HU-004**: "Como gerente, quiero asignar turnos al personal en un calendario, para organizar el horario semanal." | RF-014, RF-015, RF-016, RF-024              | RNF-001                                |
-| **HU-005**: "Como camarero, quiero añadir notas a una comanda, para especificar preferencias del cliente como 'sin sal'." | RF-005, RF-024                              | RNF-001                                |
-| **HU-006**: "Como cocinero, quiero marcar una comanda como completada, para que el camarero sepa que está lista." | RF-004, RF-002, RF-024                      | RNF-001                                |
-| **HU-007**: "Como dueño, quiero ver un resumen diario de comandas, para analizar el rendimiento del restaurante." | RF-009, RF-024                              | RNF-002                                |
-| **HU-008**: "Como gerente, quiero recibir alertas cuando el inventario esté bajo, para reabastecer a tiempo." | RF-012, RF-013, RF-024                      | RNF-001                                |
-| **HU-009**: "Como camarero, quiero cancelar una comanda antes de que la cocina la procese, para corregir errores." | RF-006, RF-024                              | RNF-001                                |
-| **HU-010**: "Como gerente, quiero registrar nuevos usuarios para mi equipo, para controlar el acceso al sistema." | RF-020, RF-022, RF-023, RF-024              | RNF-004                                |
-| **HU-011**: "Como cocinero, quiero recibir notificaciones push de nuevas comandas, para no perderme ninguna." | RF-002, RF-024                              | RNF-001                                |
-| **HU-012**: "Como camarero, quiero ver el tiempo estimado de preparación de una comanda, para informar al cliente." | RF-007, RF-024                              | RNF-001                                |
-| **HU-013**: "Como gerente, quiero priorizar comandas urgentes, para atender pedidos especiales rápidamente." | RF-008, RF-024                              | RNF-001                                |
+| **HU-001**: "Como camarero, quiero registrar una comanda desde mi móvil, para que la cocina la prepare rápidamente." | RF-000, RF-000, RF-000, RF-000, RF-000      | RNF-000                                |
+| **HU-002**: "Como cocinero, quiero ver las comandas pendientes en una lista, para priorizar mi trabajo en la cocina." | RF-000, RF-000, RF-000                      | RNF-000                                |
+| **HU-003**: "Como dueño, quiero editar el menú digital desde mi dispositivo, para mantenerlo actualizado con los platos disponibles." | RF-000, RF-000, RF-000                      | RNF-000                                |
+| **HU-004**: "Como gerente, quiero asignar turnos al personal en un calendario, para organizar el horario semanal." | RF-000, RF-000, RF-000, RF-000              | RNF-000                                |
+| **HU-005**: "Como camarero, quiero añadir notas a una comanda, para especificar preferencias del cliente como 'sin sal'." | RF-000, RF-000                              | RNF-000                                |
+| **HU-006**: "Como cocinero, quiero marcar una comanda como completada, para que el camarero sepa que está lista." | RF-000, RF-000, RF-000                      | RNF-000                                |
+| **HU-007**: "Como dueño, quiero ver un resumen diario de comandas, para analizar el rendimiento del restaurante." | RF-000, RF-000                              | RNF-000                                |
+| **HU-008**: "Como gerente, quiero recibir alertas cuando el inventario esté bajo, para reabastecer a tiempo." | RF-000, RF-000, RF-000                      | RNF-000                                |
+| **HU-009**: "Como camarero, quiero cancelar una comanda antes de que la cocina la procese, para corregir errores." | RF-000, RF-000                              | RNF-000                                |
+| **HU-010**: "Como gerente, quiero registrar nuevos usuarios para mi equipo, para controlar el acceso al sistema." | RF-000, RF-000, RF-000, RF-000              | RNF-000                                |
+| **HU-011**: "Como cocinero, quiero recibir notificaciones push de nuevas comandas, para no perderme ninguna." | RF-000, RF-000                              | RNF-000                                |
+| **HU-012**: "Como camarero, quiero ver el tiempo estimado de preparación de una comanda, para informar al cliente." | RF-000, RF-000                              | RNF-000                                |
+| **HU-013**: "Como gerente, quiero priorizar comandas urgentes, para atender pedidos especiales rápidamente." | RF-000, RF-000                              | RNF-000                                |
 
 ## Recursos necesarios
+
 - **Software**: IntelliJ Ultimate (backend), Android Studio (frontend), Docker Desktop, Git, Draw.io.  
 - **Hardware**: PC con Windows (mínimo 8GB RAM, para desarrollo y Docker).  
 
 ## Tecnologías necesarias
+
 - **Desarrollo**: Java/Spring Boot (backend), Dart/Flutter (frontend).  
 - **Base de datos**: PostgreSQL.  
 - **Comunicaciones**: REST y WebSocket (tiempo real).  
