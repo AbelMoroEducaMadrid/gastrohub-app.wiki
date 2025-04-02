@@ -11,6 +11,7 @@
       - [Gestión de Turnos](Análisis#gestión-de-turnos)
       - [Gestión de Menú](Análisis#gestión-de-menú)
       - [Gestión de Usuarios](Análisis#gestión-de-usuarios)
+      - [Gestión de Reservas](Análisis#gestión-de-reservas)
       - [Gestión Operativa](Análisis#gestión-operativa)
     - [Requisitos No Funcionales](Análisis#requisitos-no-funcionales)
   - [Historias de Usuario](Análisis#historias-de-usuario)
